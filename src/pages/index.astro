@@ -1,0 +1,396 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import { site, facts, team, services, groups, works, publications, audiences, mapsUrl } from '../data/site';
+import { tel, url } from '../lib/url';
+import { photoExists } from '../lib/photos';
+
+const featured = works.filter((w) => w.featured);
+const others = works.filter((w) => !w.featured);
+const usedGroups = groups.filter((g) => featured.some((w) => w.group === g.id));
+const groupName = (id: string) => groups.find((g) => g.id === id)?.name ?? '';
+const roman = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+<Base
+  home
+  title="Gorek Restauro – konserwacja i restauracja dzieł sztuki, Warszawa"
+  description={site.description}
+>
+  <!-- HERO -->
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="wrap hero__grid">
+      <div class="hero__text">
+        <p class="eyebrow">Pracownia konserwatorska · od {site.founded} roku</p>
+        <h1 id="hero-h" class="hero__h">Przywracamy dziełom sztuki <em>dawny blask</em></h1>
+        <p class="hero__lead">
+          Pracownię konserwacji i restauracji dzieł sztuki założyli w {site.founded} roku absolwenci
+          Wydziału Konserwacji ASP w Warszawie. Prowadzimy projekty, badania i kompleksowe prace przy
+          zabytkach sakralnych i świeckich.
+        </p>
+        <div class="hero__cta">
+          <a class="btn btn--dark" href="#realizacje">Zobacz realizacje</a>
+          <a class="btn btn--line" href="#zapytanie">Zapytanie</a>
+        </div>
+        <p class="hero__phone">
+          Telefon: <a href={tel(site.phones[0])}>{site.phones[0]}</a>
+        </p>
+      </div>
+      <div class="hero__media">
+        <Photo
+          file="hero.jpg"
+          alt="Zabytkowe wnętrze sakralne – realizacja pracowni Gorek Restauro"
+          label="Najlepsze zdjęcie: ołtarz lub polichromia, pion"
+          eager
+          class="hero__photo"
+        />
+        <span class="hero__arch-line" aria-hidden="true"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAKTY -->
+  <section class="facts" aria-label="Pracownia w liczbach">
+    <ul class="wrap facts__list">
+      {facts.map((f) => (
+        <li class="facts__item">
+          <span class="facts__big">{f.big}</span>
+          <span class="facts__text">{f.text}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- PRACOWNIA -->
+  <section class="section studio" id="pracownia" aria-labelledby="pracownia-h">
+    <div class="wrap studio__grid">
+      <div class="studio__media" data-reveal>
+        <Photo file="pracownia.jpg" alt="Konserwator przy pracy w pracowni Gorek Restauro" label="Praca konserwatorska lub zespół pracowni" class="studio__photo" />
+      </div>
+      <div class="studio__text" data-reveal>
+        <p class="eyebrow">Pracownia</p>
+        <h2 id="pracownia-h" class="h2">Dzieła sztuki są świadkami historii i&nbsp;kultury</h2>
+        <p class="lead">
+          Pracownię założyli w {site.founded} roku <strong>{site.founders[0]}</strong> i
+          <strong>{site.founders[1]}</strong> – absolwenci Wydziału Konserwacji i Restauracji Dzieł
+          Sztuki Akademii Sztuk Pięknych w Warszawie.
+        </p>
+        <p>
+          Firma powstała z pasji i z troski o dobro dzieł sztuki. Od początku realizujemy duże
+          projekty sakralne i świeckie. Niektórzy członkowie zespołu współtworzą pracownię niemal
+          od pierwszych lat.
+        </p>
+        <h3 class="h-small">Zespół</h3>
+        <ul class="studio__team">
+          {team.map((t) => <li>{t}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- USŁUGI -->
+  <section class="section services" id="uslugi" aria-labelledby="uslugi-h">
+    <div class="wrap">
+      <header class="section__head" data-reveal>
+        <p class="eyebrow">Usługi</p>
+        <h2 id="uslugi-h" class="h2">Od pierwszych badań po ostatnią warstwę złocenia</h2>
+      </header>
+      <div class="pillars">
+        <article class="pillar" data-reveal>
+          <span class="pillar__num">{roman[0]}</span>
+          <h3 class="pillar__h">{services.research.title}</h3>
+          <ul class="pillar__list">
+            {services.research.items.map((i) => <li>{i}</li>)}
+          </ul>
+        </article>
+        <article class="pillar pillar--main" data-reveal>
+          <span class="pillar__num">{roman[1]}</span>
+          <h3 class="pillar__h">{services.conservation.title}</h3>
+          <p class="pillar__p">Prowadzimy kompleksowe prace konserwatorskie w dziewięciu dziedzinach:</p>
+          <ul class="tags">
+            {services.conservation.items.map((i) => <li class="tag">{i}</li>)}
+          </ul>
+        </article>
+        <article class="pillar" data-reveal>
+          <span class="pillar__num">{roman[2]}</span>
+          <h3 class="pillar__h">{services.publishing.title}</h3>
+          <p class="pillar__p">{services.publishing.text}</p>
+          <a class="link-arrow" href="#wydawnictwo">Nasze publikacje</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- REALIZACJE (sekcja ciemna) -->
+  <section class="section works" id="realizacje" aria-labelledby="realizacje-h">
+    <div class="wrap">
+      <header class="works__head" data-reveal>
+        <div>
+          <p class="eyebrow eyebrow--light">Realizacje · wybór</p>
+          <h2 id="realizacje-h" class="h2">Katalog prac</h2>
+        </div>
+        <p class="works__intro">
+          Wybrane obiekty sakralne i świeckie – w Polsce i na Litwie. Elewacje, kamieniarka,
+          ołtarze, polichromie i architektura drewniana.
+        </p>
+      </header>
+
+      <div class="filter" role="group" aria-label="Filtruj realizacje według grupy">
+        <button type="button" class="filter__btn" aria-pressed="true" data-filter="all">
+          Wszystkie <span class="filter__count">{featured.length}</span>
+        </button>
+        {usedGroups.map((g) => (
+          <button type="button" class="filter__btn" aria-pressed="false" data-filter={g.id}>
+            {g.name} <span class="filter__count">{featured.filter((w) => w.group === g.id).length}</span>
+          </button>
+        ))}
+      </div>
+      <p class="sr-only" aria-live="polite" data-filter-status></p>
+
+      <ol class="catalog" data-catalog>
+        {featured.map((w, i) => (
+          <li class="card" data-group={w.group} data-reveal>
+            <figure>
+              <div class="card__img">
+                <Photo file={w.photo!} alt={`${w.place}, ${w.object}${w.detail ? ` – ${w.detail}` : ''}`} label={`${w.place} – ${w.object}`} dark />
+              </div>
+              <figcaption class="card__cap">
+                <span class="card__no">Kat. {pad(i + 1)}</span>
+                <span class="card__place">{w.place}</span>
+                <span class="card__obj">{w.object}</span>
+                {w.detail && <span class="card__detail">{w.detail}</span>}
+                <span class="card__cat">{w.category}</span>
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ol>
+
+      <div class="works__more" data-reveal>
+        <div class="works__others">
+          <h3 class="h-small h-small--light">Także w dorobku</h3>
+          <ul>
+            {others.map((w) => (
+              <li><span class="card__place">{w.place}</span> <span class="card__obj">{w.object}</span></li>
+            ))}
+          </ul>
+        </div>
+        <a class="btn btn--gold" href={url('realizacje/')}>Wszystkie realizacje</a>
+      </div>
+
+      <div class="index" data-reveal>
+        <h3 class="index__h">
+          <span>24 specjalizacje</span>
+          <span class="index__sub">w sześciu grupach</span>
+        </h3>
+        <div class="index__grid">
+          {groups.map((g, gi) => (
+            <div class="index__group">
+              <h4 class="index__name"><span class="index__num">{roman[gi]}</span> {g.name}</h4>
+              <ul>
+                {g.categories.map((c) => <li>{c}</li>)}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WYDAWNICTWO -->
+  <section class="section publishing" id="wydawnictwo" aria-labelledby="wydawnictwo-h">
+    <div class="wrap">
+      <header class="section__head section__head--split" data-reveal>
+        <div>
+          <p class="eyebrow">Wydawnictwo</p>
+          <h2 id="wydawnictwo-h" class="h2">Albumy i katalogi</h2>
+        </div>
+        <p class="section__intro">{services.publishing.text}</p>
+      </header>
+      <ul class="books">
+        {publications.map((p) => (
+          <li class="book" data-reveal>
+            <div class="book__cover">
+              {photoExists(p.photo) ? (
+                <Photo file={p.photo} alt={`Okładka: ${p.title}`} />
+              ) : (
+                <div class="book__ph" aria-hidden="true">
+                  <span class="book__house">Gorek Restauro</span>
+                  <span class="book__arch"></span>
+                  <span class="book__title">{p.title}</span>
+                  <span class="book__note">miejsce na skan okładki</span>
+                </div>
+              )}
+            </div>
+            <p class="book__kind">{p.kind}</p>
+            <h3 class="book__h">{p.title}</h3>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- NAGRODY -->
+  <section class="section awards" aria-labelledby="nagrody-h">
+    <div class="wrap awards__grid">
+      <div class="awards__text" data-reveal>
+        <p class="eyebrow">Nagrody</p>
+        <h2 id="nagrody-h" class="h2">Docenieni przez instytucje i&nbsp;lokalne społeczności</h2>
+        <p>
+          Nasza praca była wielokrotnie nagradzana przez instytucje państwowe i społeczności lokalne.
+        </p>
+        <p class="muted">Lista nagród: <span class="todo">[DO UZUPEŁNIENIA]</span></p>
+      </div>
+      <ul class="diplomas" aria-label="Miejsca na skany dyplomów">
+        {[1, 2, 3].map((n) => (
+          <li class="diploma" data-reveal>
+            <span class="diploma__seal" aria-hidden="true"></span>
+            <span class="diploma__t">Dyplom {n}</span>
+            <span class="todo">[DO UZUPEŁNIENIA]</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- DLA KOGO -->
+  <section class="section audience" aria-labelledby="dlakogo-h">
+    <div class="wrap">
+      <header class="section__head" data-reveal>
+        <p class="eyebrow">Dla kogo pracujemy</p>
+        <h2 id="dlakogo-h" class="h2">Dla opiekunów zabytków</h2>
+      </header>
+      <ul class="aud">
+        {audiences.map((a, i) => (
+          <li class="aud__item" data-reveal>
+            <span class="aud__num">{pad(i + 1)}</span>
+            <h3 class="aud__h">{a.title}</h3>
+            <p>{a.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- KONTAKT -->
+  <section class="section contact" id="kontakt" aria-labelledby="kontakt-h">
+    <div class="wrap contact__grid">
+      <div class="contact__info" data-reveal>
+        <p class="eyebrow">Kontakt</p>
+        <h2 id="kontakt-h" class="h2">Porozmawiajmy o&nbsp;Państwa zabytku</h2>
+        <p>Najszybciej telefonicznie. Chętnie odpowiemy też na zapytanie przesłane formularzem.</p>
+        <ul class="phones">
+          {site.phones.map((p) => (
+            <li><a class="phones__a" href={tel(p)}>{p}</a></li>
+          ))}
+        </ul>
+        <p class="contact__line">
+          <a href={`mailto:${site.email}`}>{site.email}</a>
+        </p>
+        <address class="contact__addr">
+          {site.legalName}<br />
+          {site.address.street}<br />
+          {site.address.postalCode} {site.address.city}
+        </address>
+        <a class="link-arrow" href={mapsUrl} target="_blank" rel="noopener">Otwórz w Mapach</a>
+      </div>
+
+      <form class="form" id="zapytanie" data-form data-key={site.web3formsKey} data-phone={site.phones[0]} novalidate>
+        <h3 class="form__h">Zapytanie</h3>
+        <div class="field">
+          <label for="f-name">Imię i nazwisko lub instytucja</label>
+          <input id="f-name" name="name" autocomplete="name" required />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="f-email">E-mail</label>
+            <input id="f-email" name="email" type="email" autocomplete="email" required />
+          </div>
+          <div class="field">
+            <label for="f-phone">Telefon <span class="opt">(opcjonalnie)</span></label>
+            <input id="f-phone" name="phone" type="tel" autocomplete="tel" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-type">Czego dotyczy zapytanie</label>
+          <select id="f-type" name="type">
+            {groups.map((g) => <option>{g.name}</option>)}
+            <option>Wydawnictwo</option>
+            <option>Inne</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-msg">Opis obiektu i zakresu prac</label>
+          <textarea id="f-msg" name="message" rows="5" required></textarea>
+        </div>
+        <div class="check">
+          <input id="f-rodo" name="rodo" type="checkbox" required />
+          <label for="f-rodo">
+            Wyrażam zgodę na przetwarzanie moich danych w celu odpowiedzi na zapytanie
+            (<a href={url('polityka-prywatnosci/')}>polityka prywatności</a>).
+          </label>
+        </div>
+        <button class="btn btn--dark btn--full" type="submit">Wyślij zapytanie</button>
+        <p class="form__msg" role="status" aria-live="polite" data-form-msg hidden></p>
+      </form>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Filtr realizacji
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const cards = document.querySelectorAll<HTMLElement>('[data-catalog] > li');
+  const status = document.querySelector<HTMLElement>('[data-filter-status]');
+  buttons.forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const f = btn.dataset.filter;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      let n = 0;
+      document.querySelector('[data-catalog]')?.classList.toggle('is-filtered', f !== 'all');
+      cards.forEach((c) => {
+        const show = f === 'all' || c.dataset.group === f;
+        c.hidden = !show;
+        if (show) {
+          n++;
+          c.classList.add('is-in');
+        }
+      });
+      if (status) status.textContent = `Pokazano ${n} realizacji.`;
+    }),
+  );
+
+  // Formularz – tryb demo, gdy brak klucza Web3Forms
+  const form = document.querySelector<HTMLFormElement>('[data-form]');
+  const msg = document.querySelector<HTMLElement>('[data-form-msg]');
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!msg) return;
+    msg.hidden = false;
+    msg.classList.remove('is-error');
+    if (!form.checkValidity()) {
+      msg.classList.add('is-error');
+      msg.textContent = 'Uzupełnij proszę wymagane pola i zaznacz zgodę.';
+      form.querySelector<HTMLElement>(':invalid')?.focus();
+      return;
+    }
+    const key = form.dataset.key;
+    const phone = form.dataset.phone;
+    if (!key) {
+      msg.textContent = `To wersja demonstracyjna – formularz niczego nie wysyła. Zapraszamy do kontaktu telefonicznego: ${phone}.`;
+      return;
+    }
+    const data = new FormData(form);
+    data.append('access_key', key);
+    data.append('subject', 'Zapytanie ze strony Gorek Restauro');
+    try {
+      const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: data });
+      if (!r.ok) throw new Error();
+      form.reset();
+      msg.textContent = 'Dziękujemy. Odpowiemy najszybciej, jak to możliwe.';
+    } catch {
+      msg.classList.add('is-error');
+      msg.textContent = `Nie udało się wysłać. Prosimy o telefon: ${phone}.`;
+    }
+  });
+</script>

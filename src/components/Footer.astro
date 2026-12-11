@@ -1,0 +1,38 @@
+---
+import Logo from './Logo.astro';
+import { site, mapsUrl } from '../data/site';
+import { tel, url } from '../lib/url';
+const year = new Date().getFullYear();
+---
+<footer class="footer">
+  <div class="wrap footer__grid">
+    <div class="footer__brand">
+      <Logo small />
+      <p class="footer__lead">{site.tagline}. Warszawa, od {site.founded} roku.</p>
+    </div>
+    <div>
+      <h2 class="footer__h">Kontakt</h2>
+      <address>
+        <a href={mapsUrl} target="_blank" rel="noopener">{site.address.street}<br />{site.address.postalCode} {site.address.city}</a><br />
+        {site.phones.map((p) => (<><a href={tel(p)}>{p}</a><br /></>))}
+        <a href={`mailto:${site.email}`}>{site.email}</a>
+      </address>
+    </div>
+    <div>
+      <h2 class="footer__h">Dane rejestrowe</h2>
+      <p>
+        {site.legalName}<br />
+        NIP {site.registry.nip}<br />
+        REGON {site.registry.regon}<br />
+        KRS {site.registry.krs}
+      </p>
+    </div>
+  </div>
+  <div class="wrap footer__bottom">
+    <p>© {year} {site.name}</p>
+    <p class="footer__concept">
+      {site.concept.text} <a href={site.concept.href} target="_blank" rel="noopener">{site.concept.linkLabel}</a>
+    </p>
+    <p><a href={url('polityka-prywatnosci/')}>Polityka prywatności</a></p>
+  </div>
+</footer>

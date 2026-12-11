@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+import { url } from '../lib/url';
+---
+<Base title="Polityka prywatności – Gorek Restauro" description="Polityka prywatności strony Gorek Restauro.">
+  <section class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">Informacje</p>
+      <h1 class="h2">Polityka prywatności</h1>
+    </div>
+  </section>
+  <section class="section" style="padding-top:var(--s7)">
+    <div class="wrap prose">
+      <p>
+        Administratorem danych przesłanych formularzem będzie {site.legalName}, {site.address.street},
+        {site.address.postalCode} {site.address.city}.
+      </p>
+      <p>Pełna treść polityki prywatności: <span class="todo">[DO UZUPEŁNIENIA]</span></p>
+      <p class="muted">W wersji koncepcyjnej formularz nie wysyła żadnych danych.</p>
+      <p><a class="link-arrow" href={url('')}>Wróć do strony głównej</a></p>
+    </div>
+  </section>
+</Base>

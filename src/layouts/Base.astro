@@ -1,0 +1,121 @@
+---
+import '@fontsource-variable/eb-garamond';
+import '@fontsource-variable/eb-garamond/wght-italic.css';
+import '@fontsource-variable/hanken-grotesk';
+import '../styles/global.css';
+import ConceptBar from '../components/ConceptBar.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import CallBar from '../components/CallBar.astro';
+import { site } from '../data/site';
+import { url } from '../lib/url';
+import { photoExists } from '../lib/photos';
+
+interface Props {
+  title: string;
+  description: string;
+  home?: boolean;
+}
+const { title, description, home = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = photoExists('hero.jpg') ? new URL(url('zdjecia/hero.jpg'), Astro.site).href : undefined;
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  name: site.name,
+  legalName: site.legalName,
+  description: site.description,
+  foundingDate: String(site.founded),
+  founder: site.founders.map((n) => ({ '@type': 'Person', name: n })),
+  telephone: site.phones.map((p) => `+48 ${p}`),
+  email: site.email,
+  taxID: site.registry.nip,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: site.address.street.replace(/^ul\.\s*/, 'ul. '),
+    postalCode: site.address.postalCode,
+    addressLocality: site.address.city,
+    addressCountry: 'PL',
+  },
+};
+---
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {site.demo && <meta name="robots" content="noindex, nofollow" />}
+    {site.demo && <meta name="googlebot" content="noindex, nofollow" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+    <meta name="theme-color" content="#f4efe4" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pl_PL" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+  </head>
+  <body>
+    <a class="skip" href="#tresc">Przejdź do treści</a>
+    <ConceptBar />
+    <Header home={home} />
+    <main id="tresc">
+      <slot />
+    </main>
+    <Footer />
+    <CallBar />
+
+    <script>
+      // Spokojne pojawianie się sekcji
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const els = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      if (!reduce && 'IntersectionObserver' in window) {
+        document.documentElement.classList.add('js-reveal');
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (e.isIntersecting) {
+                e.target.classList.add('is-in');
+                io.unobserve(e.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+        );
+        els.forEach((el) => io.observe(el));
+      }
+
+      // Zbyt małe zdjęcia: nie rozciągamy, tylko pokazujemy w „passe-partout”
+      const checkPhoto = (img: HTMLImageElement) => {
+        const box = img.parentElement as HTMLElement;
+        const need = box.clientWidth * Math.min(window.devicePixelRatio || 1, 2) * 0.55;
+        const needH = box.clientHeight * Math.min(window.devicePixelRatio || 1, 2) * 0.55;
+        const small = img.naturalWidth < need || img.naturalHeight < needH;
+        box.classList.toggle('photo--small', small);
+        if (small) {
+          img.style.maxWidth = `${img.naturalWidth}px`;
+          img.style.maxHeight = `${img.naturalHeight}px`;
+        } else {
+          img.style.maxWidth = '';
+          img.style.maxHeight = '';
+        }
+      };
+      document.querySelectorAll<HTMLImageElement>('img[data-photo]').forEach((img) => {
+        if (img.complete && img.naturalWidth) checkPhoto(img);
+        else img.addEventListener('load', () => checkPhoto(img), { once: true });
+      });
+      let t: number | undefined;
+      window.addEventListener('resize', () => {
+        clearTimeout(t);
+        t = window.setTimeout(() => {
+          document.querySelectorAll<HTMLImageElement>('img[data-photo]').forEach((img) => img.naturalWidth && checkPhoto(img));
+        }, 200);
+      });
+    </script>
+  </body>
+</html>

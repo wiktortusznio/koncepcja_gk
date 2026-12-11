@@ -1,0 +1,9 @@
+---
+// Logotyp typograficzny: wersaliki szeryfowe z szerokim światłem, cienka linia i podpis.
+interface Props { small?: boolean }
+const { small = false } = Astro.props;
+---
+<span class:list={['logo', { 'logo--small': small }]}>
+  <span class="logo__mark">Gorek <span class="logo__amp">Restauro</span></span>
+  <span class="logo__sub">Konserwacja dzieł sztuki</span>
+</span>

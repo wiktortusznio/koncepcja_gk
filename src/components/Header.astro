@@ -1,0 +1,48 @@
+---
+import Logo from './Logo.astro';
+import { url } from '../lib/url';
+interface Props { home?: boolean }
+const { home = false } = Astro.props;
+const h = (id: string) => (home ? `#${id}` : url(`#${id}`));
+const links = [
+  ['pracownia', 'Pracownia'],
+  ['uslugi', 'Usługi'],
+  ['realizacje', 'Realizacje'],
+  ['wydawnictwo', 'Wydawnictwo'],
+  ['kontakt', 'Kontakt'],
+];
+---
+<header class="header" data-header>
+  <div class="header__in wrap">
+    <a class="header__logo" href={url('')} aria-label="Gorek Restauro – strona główna">
+      <Logo />
+    </a>
+    <nav class="nav" aria-label="Główna nawigacja">
+      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu" data-nav-toggle>
+        <span class="nav__bars" aria-hidden="true"></span>
+        <span class="nav__label">Menu</span>
+      </button>
+      <ul class="nav__list" id="menu" data-nav-list>
+        {links.map(([id, label]) => (
+          <li><a href={h(id)}>{label}</a></li>
+        ))}
+        <li class="nav__cta-li"><a class="btn btn--gold btn--sm" href={h('zapytanie')}>Zapytanie</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
+  const list = document.querySelector<HTMLElement>('[data-nav-list]');
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const set = (open: boolean) => {
+    btn?.setAttribute('aria-expanded', String(open));
+    header?.classList.toggle('is-open', open);
+  };
+  btn?.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+  list?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => set(false)));
+  document.addEventListener('keydown', (e) => e.key === 'Escape' && set(false));
+  const onScroll = () => header?.classList.toggle('is-scrolled', window.scrollY > 40);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+</script>

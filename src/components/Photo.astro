@@ -1,0 +1,40 @@
+---
+// Zdjęcie z public/zdjecia/ albo – jeśli pliku jeszcze nie ma – ramka-zaślepka z opisem.
+// Działa z dowolnymi proporcjami (object-fit: cover). Zbyt małe zdjęcia nie są
+// rozciągane: skrypt w Base.astro przełącza je w tryb „passe-partout”.
+import { photoExists } from '../lib/photos';
+import { url } from '../lib/url';
+
+interface Props {
+  file: string;
+  alt: string;
+  label?: string; // opis zaślepki: co ma się tu znaleźć
+  eager?: boolean;
+  class?: string;
+  dark?: boolean;
+}
+const { file, alt, label, eager = false, class: cls = '', dark = false } = Astro.props;
+const exists = photoExists(file);
+const src = url(`zdjecia/${file}`);
+---
+<div class:list={['photo', cls, { 'photo--empty': !exists, 'photo--dark': dark }]} style={exists ? `--photo-bg:url('${src}')` : undefined}>
+  {exists ? (
+    <img
+      src={src}
+      alt={alt}
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : undefined}
+      decoding="async"
+      data-photo
+    />
+  ) : (
+    <div class="photo__ph" role="img" aria-label={`Miejsce na zdjęcie: ${label ?? alt}`}>
+      <svg class="photo__arch" viewBox="0 0 60 80" aria-hidden="true">
+        <path d="M4 79V30a26 26 0 0 1 52 0v49" fill="none" stroke="currentColor" stroke-width="1" />
+        <path d="M12 79V32a18 18 0 0 1 36 0v47" fill="none" stroke="currentColor" stroke-width=".6" />
+      </svg>
+      <span class="photo__file">zdjecia/{file}</span>
+      {label && <span class="photo__label">{label}</span>}
+    </div>
+  )}
+</div>

@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import { groups, works } from '../data/site';
+import { url } from '../lib/url';
+---
+<Base title="Realizacje – Gorek Restauro" description="Wybrane realizacje pracowni Gorek Restauro: elewacje, kamieniarka, ołtarze, polichromie i architektura drewniana.">
+  <section class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">Realizacje</p>
+      <h1 class="h2">Archiwum realizacji</h1>
+      <p class="muted" style="max-width:40rem">
+        W pełnej wersji strony tu znajdzie się kompletny katalog prac, podzielony na sześć grup
+        i 24 specjalizacje – z galeriami zdjęć każdego obiektu. W szkicu pokazujemy listę
+        realizacji opisanych na obecnej stronie.
+      </p>
+    </div>
+  </section>
+  <section class="section" style="padding-top:var(--s7)">
+    <div class="wrap prose">
+      {groups.map((g) => {
+        const list = works.filter((w) => w.group === g.id);
+        return (
+          <>
+            <h2>{g.name}</h2>
+            <p class="muted">{g.categories.join(' · ')}</p>
+            {list.length > 0 ? (
+              <ul class="list-works">
+                {list.map((w) => (
+                  <li>
+                    <span class="card__place">{w.place}</span>
+                    <span class="card__obj">{w.object}</span>
+                    {w.detail && <span class="card__detail">{w.detail}</span>}
+                    <span class="card__cat">{w.category}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p><span class="todo">[DO UZUPEŁNIENIA]</span> realizacje z tej grupy</p>
+            )}
+          </>
+        );
+      })}
+      <p style="margin-top:var(--s7)"><a class="link-arrow" href={url('#realizacje')}>Wróć do strony głównej</a></p>
+    </div>
+  </section>
+</Base>
