@@ -21,11 +21,17 @@ w „passe-partout” na rozmytym tle tego samego kadru. Najlepiej jednak ok. 16
 | `czarny-bor.jpg` | Realizacje, Kat. 08 | pion 4:5 | Dom Józefa Mackiewicza w Czarnym Borze |
 | `pracownia.jpg` | Sekcja „Pracownia”, łuk | pion 4:5 | Dowolne zdjęcie z pracy konserwatorskiej (lub zespół) |
 
+## Logo
+
+| Plik | Gdzie | Uwagi |
+|---|---|---|
+| `gorek-logo.png` | Nagłówek i stopka | PNG z przezroczystym tłem, jasny napis (na ciemne tło). Bez pliku pokazuje się logotyp typograficzny. |
+
 ## Opcjonalnie (jeśli są dostępne)
 
 | Plik | Gdzie | Co przedstawia |
 |---|---|---|
-| `okladka-domus-ecclesiae.jpg` | Wydawnictwo | Okładka „Album Domus Ecclesiae” (pion 3:4) |
+| `okladka-domus-ecclesiae.jpg` | Wydawnictwo | Okładka „Album Domus Ecclesiae” (obecnie kadr poziomy 400×284) |
 | `okladka-lomza.jpg` | Wydawnictwo | Okładka „Katalog wystawy Muzeum Diecezjalnego w Łomży” (pion 3:4) |
 | `okladka-kosieczyn.jpg` | Wydawnictwo | Okładka „Album Kosieczyn” (pion 3:4) |
 

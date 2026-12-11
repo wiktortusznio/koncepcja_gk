@@ -210,7 +210,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
       <ul class="books">
         {publications.map((p) => (
           <li class="book" data-reveal>
-            <div class="book__cover">
+            <div class:list={["book__cover", { "book__cover--photo": photoExists(p.photo) }]}>
               {photoExists(p.photo) ? (
                 <Photo file={p.photo} alt={`Okładka: ${p.title}`} />
               ) : (

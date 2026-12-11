@@ -2042,3 +2042,35 @@ address {
   background: var(--gold-light);
   color: var(--night);
 }
+
+/* ---------- Logo firmy (plik graficzny) ---------- */
+
+.logo-img {
+  display: block;
+  width: 150px;
+  height: auto;
+}
+
+.logo-img--small {
+  width: 200px;
+}
+
+@media (min-width: 960px) {
+  .logo-img {
+    width: 182px;
+  }
+}
+
+/* ---------- Okładki ze zdjęć (poziome kadry 400×284) ---------- */
+
+.book__cover--photo {
+  aspect-ratio: 400 / 284;
+  max-width: none;
+  outline: 1px solid rgba(203, 172, 112, 0.45);
+  outline-offset: 6px;
+}
+
+/* zdjęcie hero jest poziome – kadrujemy środek ołtarza w łuku */
+.hero__photo img {
+  object-position: 50% 45%;
+}

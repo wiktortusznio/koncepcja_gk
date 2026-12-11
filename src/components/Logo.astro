@@ -1,9 +1,24 @@
 ---
-// Logotyp typograficzny: wersaliki szeryfowe z szerokim światłem, cienka linia i podpis.
+// Logo firmy z public/zdjecia/gorek-logo.png (przezroczyste tło, jasny napis).
+// Jeśli pliku nie ma – logotyp typograficzny.
+import { photoExists } from '../lib/photos';
+import { url } from '../lib/url';
 interface Props { small?: boolean }
 const { small = false } = Astro.props;
+const file = 'gorek-logo.png';
+const hasImg = photoExists(file);
 ---
-<span class:list={['logo', { 'logo--small': small }]}>
-  <span class="logo__mark">Gorek <span class="logo__amp">Restauro</span></span>
-  <span class="logo__sub">Konserwacja dzieł sztuki</span>
-</span>
+{hasImg ? (
+  <img
+    class:list={['logo-img', { 'logo-img--small': small }]}
+    src={url(`zdjecia/${file}`)}
+    alt="Gorek Restauro – Pracownia konserwacji i restauracji dzieł sztuki"
+    width="365"
+    height="102"
+  />
+) : (
+  <span class:list={['logo', { 'logo--small': small }]}>
+    <span class="logo__mark">Gorek <span class="logo__amp">Restauro</span></span>
+    <span class="logo__sub">Konserwacja dzieł sztuki</span>
+  </span>
+)}
