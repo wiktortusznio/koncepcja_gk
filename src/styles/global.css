@@ -2713,3 +2713,24 @@ address {
   border-color: var(--gold-light);
   color: var(--night);
 }
+
+/* wąskie telefony (360 px): dyplomy mieszczą się w szerokości ekranu */
+.awards__grid > * {
+  min-width: 0;
+}
+
+.diplomas {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 420px) {
+  .diploma {
+    padding: var(--s2);
+  }
+
+  .diploma .todo {
+    font-size: 0.5rem;
+    letter-spacing: 0;
+    padding: 0.1em 0.25em;
+  }
+}

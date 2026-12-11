@@ -39,3 +39,9 @@ Bez nich okładki są pokazane jako typograficzne zaślepki z tytułami.
 
 Uwaga: zdjęcia pochodzą z obecnej strony Gorek Restauro – używamy ich wyłącznie w prywatnym
 podglądzie dla właścicieli (strona ma noindex, nofollow).
+
+## Optymalizacja
+
+Wgrane zdjęcia zostały zmniejszone do max. 1600 px na dłuższym boku (hero: 2000 px), jakość 80 –
+łącznie z ok. 9,9 MB do ok. 2,6 MB. Oryginały są w historii repozytorium (commit „Add files via upload”).
+Nowe zdjęcia najlepiej wgrywać już w takim rozmiarze.
