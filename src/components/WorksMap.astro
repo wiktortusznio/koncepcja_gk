@@ -1,0 +1,140 @@
+---
+// Interaktywna mapa wybranych realizacji. Zarys Polski jest uproszczony (stylizowany).
+// Na mapie są tylko miejscowości, których położenie jest jednoznaczne.
+import { works } from '../data/site';
+import { photoExists } from '../lib/photos';
+import { url } from '../lib/url';
+
+const W = 740;
+const H = 600;
+const k = 100;
+const cos = Math.cos((52 * Math.PI) / 180);
+const proj = (lat: number, lon: number) => [(lon - 14) * cos * k, (55 - lat) * k] as const;
+
+// uproszczony zarys granic Polski [dł., szer.]
+const border: [number, number][] = [
+  [14.2, 53.9], [14.6, 53.97], [15.5, 54.15], [16.3, 54.45], [17.0, 54.65], [17.9, 54.83],
+  [18.4, 54.79], [18.55, 54.6], [18.8, 54.35], [19.4, 54.38], [19.65, 54.45], [20.5, 54.38],
+  [21.5, 54.33], [22.3, 54.35], [22.8, 54.36], [23.3, 54.25], [23.5, 53.95], [23.9, 53.6],
+  [23.6, 53.0], [23.9, 52.7], [23.2, 52.3], [23.6, 52.1], [23.5, 51.6], [23.7, 51.3],
+  [24.1, 50.9], [24.0, 50.5], [23.6, 50.4], [23.0, 50.0], [22.6, 49.5], [22.7, 49.1],
+  [22.0, 49.2], [21.5, 49.42], [20.9, 49.35], [20.4, 49.4], [19.8, 49.2], [19.4, 49.6],
+  [18.9, 49.5], [18.6, 49.9], [18.0, 50.05], [17.6, 50.2], [16.9, 50.45], [16.6, 50.15],
+  [16.2, 50.6], [15.4, 50.8], [14.9, 51.0], [14.95, 51.45], [14.6, 51.85], [14.75, 52.1],
+  [14.55, 52.5], [14.15, 52.85], [14.4, 53.3], [14.2, 53.9],
+];
+const d =
+  border
+    .map(([lon, lat], i) => {
+      const [x, y] = proj(lat, lon);
+      return `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`;
+    })
+    .join(' ') + 'Z';
+
+const [wx, wy] = proj(52.23, 21.01); // Warszawa – siedziba pracowni
+const [ltx, lty] = proj(54.9, 24.0);
+
+const points = works
+  .filter((w) => w.geo)
+  .map((w, i) => {
+    const [x, y] = proj(w.geo![0], w.geo![1]);
+    return {
+      ...w,
+      id: `m${i}`,
+      left: (x / W) * 100,
+      top: (y / H) * 100,
+      img: w.photo && photoExists(w.photo) ? url(`zdjecia/${w.photo}`) : '',
+    };
+  });
+---
+<div class="map" data-map>
+  <div class="map__col">
+  <div class="map__stage">
+    <svg class="map__svg" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+      <defs>
+        <pattern id="map-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="8" stroke="rgba(203,172,112,.10)" stroke-width="1" />
+        </pattern>
+      </defs>
+      <path d={d} fill="url(#map-hatch)" stroke="rgba(203,172,112,.55)" stroke-width="1.2" stroke-linejoin="round" />
+      <circle cx={wx} cy={wy} r="4" fill="none" stroke="#efe8da" stroke-width="1.2" />
+      <circle cx={wx} cy={wy} r="1.6" fill="#efe8da" />
+      <text x={wx + 10} y={wy + 4} class="map__label">Warszawa · pracownia</text>
+      <text x={ltx} y={lty} class="map__label map__label--muted">LITWA</text>
+    </svg>
+    {points.map((p, i) => (
+      <button
+        type="button"
+        class:list={["map__pin", { "map__pin--right": p.left > 72 }]}
+        style={`left:${p.left}%;top:${p.top}%`}
+        aria-pressed={i === 0 ? 'true' : 'false'}
+        aria-controls="map-card"
+        data-pin={i}
+        data-place={p.place}
+        data-object={p.object}
+        data-detail={p.detail ?? ''}
+        data-cat={p.category}
+        data-img={p.img}
+      >
+        <span class="sr-only">{p.place} – {p.object}</span>
+        <span class="map__pin-name" aria-hidden="true">{p.place.replace('Litwa · ', '')}</span>
+      </button>
+    ))}
+  </div>
+    <ul class="map__list" aria-label="Miejscowości na mapie">
+      {points.map((p, i) => (
+        <li>
+          <button type="button" class="map__chip" aria-pressed={i === 0 ? 'true' : 'false'} data-pin={i}
+            data-place={p.place} data-object={p.object} data-detail={p.detail ?? ''} data-cat={p.category} data-img={p.img}>
+            {p.place.replace('Litwa · ', '')}
+          </button>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <aside class="map__card" id="map-card" aria-live="polite">
+    <div class="map__img">
+      {points[0].img ? <img src={points[0].img} alt="" data-map-img /> : <img alt="" data-map-img hidden />}
+    </div>
+    <p class="card__place" data-map-place>{points[0].place}</p>
+    <p class="card__obj" data-map-object>{points[0].object}</p>
+    <p class="card__detail" data-map-detail>{points[0].detail ?? ''}</p>
+    <p class="card__cat" data-map-cat>{points[0].category}</p>
+    <p class="map__hint">Wybierz punkt na mapie lub miejscowość z listy.</p>
+  </aside>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-map]').forEach((map) => {
+    const pins = map.querySelectorAll<HTMLButtonElement>('[data-pin]');
+    const img = map.querySelector<HTMLImageElement>('[data-map-img]')!;
+    const set = (sel: string, v: string) => {
+      const el = map.querySelector<HTMLElement>(sel);
+      if (el) el.textContent = v;
+    };
+    const card = map.querySelector<HTMLElement>('.map__card');
+    const show = (pin: HTMLButtonElement) => {
+      pins.forEach((p) => p.setAttribute('aria-pressed', String(p.dataset.pin === pin.dataset.pin)));
+      const d = pin.dataset;
+      set('[data-map-place]', d.place ?? '');
+      set('[data-map-object]', d.object ?? '');
+      set('[data-map-detail]', d.detail ?? '');
+      set('[data-map-cat]', d.cat ?? '');
+      if (d.img) {
+        img.hidden = false;
+        img.src = d.img;
+        img.alt = `${d.place}, ${d.object}`;
+      } else {
+        img.hidden = true;
+      }
+      card?.classList.remove('is-swap');
+      void card?.offsetWidth;
+      card?.classList.add('is-swap');
+    };
+    pins.forEach((pin) => {
+      pin.addEventListener('click', () => show(pin));
+      pin.addEventListener('mouseenter', () => window.matchMedia('(hover: hover)').matches && show(pin));
+    });
+  });
+</script>

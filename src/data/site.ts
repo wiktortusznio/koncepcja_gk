@@ -149,6 +149,7 @@ export const works: {
   group: GroupId;
   photo?: string;
   featured: boolean;
+  geo?: [number, number]; // [szer., dług.] – tylko dla miejscowości jednoznacznych
 }[] = [
   {
     place: 'Gdańsk',
@@ -156,6 +157,7 @@ export const works: {
     category: 'Zabytkowe elewacje',
     group: 'architektura',
     photo: 'gdansk-wieza.jpg',
+    geo: [54.35, 18.65],
     featured: true,
   },
   {
@@ -165,6 +167,7 @@ export const works: {
     category: 'Kamień i rzeźba kamienna',
     group: 'rzezba',
     photo: 'wroclaw-sakramentarium.jpg',
+    geo: [51.11, 17.03],
     featured: true,
   },
   {
@@ -174,6 +177,7 @@ export const works: {
     category: 'Polichromowane i złocone ołtarze',
     group: 'wnetrza',
     photo: 'goscikowo-oltarz.jpg',
+    geo: [52.29, 15.47],
     featured: true,
   },
   {
@@ -182,6 +186,7 @@ export const works: {
     category: 'Zabytkowe elewacje',
     group: 'architektura',
     photo: 'kolobrzeg-ratusz.jpg',
+    geo: [54.18, 15.58],
     featured: true,
   },
   {
@@ -191,6 +196,7 @@ export const works: {
     category: 'Kamień i rzeźba kamienna',
     group: 'rzezba',
     photo: 'tykocin-brama.jpg',
+    geo: [53.2, 22.78],
     featured: true,
   },
   {
@@ -200,6 +206,7 @@ export const works: {
     category: 'Malowidła ścienne',
     group: 'wnetrza',
     photo: 'miedzyrzecz-polichromie.jpg',
+    geo: [52.44, 15.58],
     featured: true,
   },
   {
@@ -217,6 +224,7 @@ export const works: {
     category: 'Architektura drewna',
     group: 'architektura',
     photo: 'czarny-bor.jpg',
+    geo: [54.62, 25.42],
     featured: true,
   },
   {
@@ -224,6 +232,7 @@ export const works: {
     object: 'Kościół pojezuicki pw. św. Wojciecha i św. Stanisława',
     category: 'Zabytkowe elewacje',
     group: 'architektura',
+    geo: [51.76, 18.09],
     featured: false,
   },
   {

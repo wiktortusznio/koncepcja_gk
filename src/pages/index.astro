@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
+import WorksMap from '../components/WorksMap.astro';
 import { site, facts, team, services, groups, works, publications, audiences, mapsUrl } from '../data/site';
 import { tel, url } from '../lib/url';
 import { photoExists } from '../lib/photos';
@@ -153,6 +154,22 @@ const pad = (n: number) => String(n).padStart(2, '0');
             <figure>
               <div class="card__img">
                 <Photo file={w.photo!} alt={`${w.place}, ${w.object}${w.detail ? ` – ${w.detail}` : ''}`} label={`${w.place} – ${w.object}`} dark />
+                {photoExists(w.photo!) && (
+                  <button
+                    type="button"
+                    class="card__zoom"
+                    data-lightbox={i}
+                    data-src={url(`zdjecia/${w.photo}`)}
+                    data-place={w.place}
+                    data-object={w.object}
+                    data-detail={w.detail ?? ''}
+                    data-cat={w.category}
+                    data-no={`Kat. ${pad(i + 1)}`}
+                  >
+                    <span class="sr-only">Powiększ zdjęcie: {w.place}, {w.object}</span>
+                    <span class="card__zoom-ico" aria-hidden="true">+</span>
+                  </button>
+                )}
               </div>
               <figcaption class="card__cap">
                 <span class="card__no">Kat. {pad(i + 1)}</span>
@@ -178,20 +195,61 @@ const pad = (n: number) => String(n).padStart(2, '0');
         <a class="btn btn--gold" href={url('realizacje/')}>Wszystkie realizacje</a>
       </div>
 
+      <div class="atlas" data-reveal>
+        <div class="atlas__head">
+          <h3 class="index__h"><span>Na mapie</span> <span class="index__sub">wybrane realizacje</span></h3>
+          <p class="works__intro">Od Wybrzeża po Dolny Śląsk – i dalej, na Litwę.</p>
+        </div>
+        <WorksMap />
+      </div>
+
       <div class="index" data-reveal>
         <h3 class="index__h">
           <span>24 specjalizacje</span>
           <span class="index__sub">w sześciu grupach</span>
         </h3>
-        <div class="index__grid">
-          {groups.map((g, gi) => (
-            <div class="index__group">
-              <h4 class="index__name"><span class="index__num">{roman[gi]}</span> {g.name}</h4>
-              <ul>
-                {g.categories.map((c) => <li>{c}</li>)}
-              </ul>
-            </div>
-          ))}
+        <div class="tabs" data-tabs>
+          <div class="tabs__list" role="tablist" aria-label="Grupy specjalizacji">
+            {groups.map((g, gi) => (
+              <button
+                type="button"
+                role="tab"
+                class="tabs__tab"
+                id={`tab-${g.id}`}
+                aria-controls={`panel-${g.id}`}
+                aria-selected={gi === 0 ? 'true' : 'false'}
+                tabindex={gi === 0 ? 0 : -1}
+              >
+                <span class="index__num">{roman[gi]}</span>
+                <span class="tabs__name">{g.name}</span>
+                <span class="tabs__count">{g.categories.length}</span>
+              </button>
+            ))}
+          </div>
+          {groups.map((g, gi) => {
+            const ex = works.filter((w) => w.group === g.id && w.photo && photoExists(w.photo));
+            return (
+              <div class="tabs__panel" role="tabpanel" id={`panel-${g.id}`} aria-labelledby={`tab-${g.id}`} hidden={gi !== 0} tabindex="0">
+                <h4 class="tabs__title">{g.name}</h4>
+                <ul class="tabs__cats">
+                  {g.categories.map((c) => <li>{c}</li>)}
+                </ul>
+                {ex.length > 0 && (
+                  <div class="tabs__ex">
+                    <p class="h-small h-small--light">Przykłady z katalogu</p>
+                    <ul>
+                      {ex.map((w) => (
+                        <li>
+                          <img src={url(`zdjecia/${w.photo}`)} alt="" loading="lazy" />
+                          <span><span class="card__place">{w.place}</span><span class="card__obj">{w.object}</span></span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>
@@ -335,6 +393,23 @@ const pad = (n: number) => String(n).padStart(2, '0');
       </form>
     </div>
   </section>
+  <dialog class="lb" data-lb aria-label="Podgląd zdjęcia">
+    <div class="lb__in">
+      <figure class="lb__fig">
+        <img class="lb__img" alt="" data-lb-img />
+        <figcaption class="lb__cap">
+          <span class="card__no" data-lb-no></span>
+          <span class="card__place" data-lb-place></span>
+          <span class="card__obj" data-lb-object></span>
+          <span class="card__detail" data-lb-detail></span>
+          <span class="card__cat" data-lb-cat></span>
+        </figcaption>
+      </figure>
+      <button type="button" class="lb__btn lb__close" data-lb-close aria-label="Zamknij">×</button>
+      <button type="button" class="lb__btn lb__prev" data-lb-prev aria-label="Poprzednie zdjęcie">‹</button>
+      <button type="button" class="lb__btn lb__next" data-lb-next aria-label="Następne zdjęcie">›</button>
+    </div>
+  </dialog>
 </Base>
 
 <script>
@@ -359,6 +434,80 @@ const pad = (n: number) => String(n).padStart(2, '0');
       if (status) status.textContent = `Pokazano ${n} realizacji.`;
     }),
   );
+
+  // Podgląd zdjęć realizacji (lightbox)
+  const lb = document.querySelector<HTMLDialogElement>('[data-lb]');
+  const triggers = [...document.querySelectorAll<HTMLButtonElement>('[data-lightbox]')];
+  let cur = 0;
+  let opener: HTMLElement | null = null;
+  const visibleTriggers = () => triggers.filter((t) => !t.closest('li')?.hidden);
+  const fill = (t: HTMLButtonElement) => {
+    if (!lb) return;
+    const d = t.dataset;
+    const img = lb.querySelector<HTMLImageElement>('[data-lb-img]')!;
+    img.src = d.src ?? '';
+    img.alt = `${d.place}, ${d.object}`;
+    const put = (k: string, v = '') => {
+      const el = lb.querySelector<HTMLElement>(`[data-lb-${k}]`);
+      if (el) el.textContent = v;
+    };
+    put('no', d.no);
+    put('place', d.place);
+    put('object', d.object);
+    put('detail', d.detail);
+    put('cat', d.cat);
+  };
+  const step = (dir: number) => {
+    const list = visibleTriggers();
+    const idx = list.indexOf(triggers[cur]);
+    const next = list[(idx + dir + list.length) % list.length];
+    cur = triggers.indexOf(next);
+    fill(next);
+  };
+  triggers.forEach((t, i) =>
+    t.addEventListener('click', () => {
+      cur = i;
+      opener = t;
+      fill(t);
+      lb?.showModal();
+    }),
+  );
+  lb?.querySelector('[data-lb-close]')?.addEventListener('click', () => lb.close());
+  lb?.querySelector('[data-lb-prev]')?.addEventListener('click', () => step(-1));
+  lb?.querySelector('[data-lb-next]')?.addEventListener('click', () => step(1));
+  lb?.addEventListener('click', (e) => {
+    if (e.target === lb) lb.close();
+  });
+  lb?.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') step(-1);
+    if (e.key === 'ArrowRight') step(1);
+  });
+  lb?.addEventListener('close', () => opener?.focus());
+
+  // Zakładki specjalizacji
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((box) => {
+    const tabs = [...box.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const select = (tab: HTMLButtonElement, focus = false) => {
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(t.getAttribute('aria-controls')!);
+        if (panel) panel.hidden = !on;
+      });
+      if (focus) tab.focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(t));
+      t.addEventListener('keydown', (e) => {
+        const n = tabs.length;
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); select(tabs[(i + 1) % n], true); }
+        if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); select(tabs[(i - 1 + n) % n], true); }
+        if (e.key === 'Home') { e.preventDefault(); select(tabs[0], true); }
+        if (e.key === 'End') { e.preventDefault(); select(tabs[n - 1], true); }
+      });
+    });
+  });
 
   // Formularz – tryb demo, gdy brak klucza Web3Forms
   const form = document.querySelector<HTMLFormElement>('[data-form]');
